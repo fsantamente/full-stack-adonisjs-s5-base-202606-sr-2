@@ -7,6 +7,9 @@ backend/.env
 backend/tmp
 backend/build
 backend/*.sqlite3
+backend/.adonisjs
+backend/database/schema.ts
+backend/docs
 
 # Frontend
 frontend/.env

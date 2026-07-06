@@ -6,8 +6,20 @@ import { UserTransformer } from '#transformers/user_transformer'
 
 export default class AccessTokensController {
   /**
-   * POST /account/login
-   * Verifica credenciales y emite un access token.
+   * @login
+   * @summary Iniciar sesión
+   * @description Autentica al usuario y devuelve un token de acceso opaco.
+   * El token tiene formato oat_* y debe enviarse como Bearer token en
+   * los headers de las peticiones autenticadas.
+   * @requestBody <LoginRequest>
+   * @responseBody 200 - <LoginResponse> - Token generado correctamente
+   * @responseBody 400 - { message: string } - Credenciales inválidas
+   * @responseBody 422 - <ValidationError[]> - Error de validación VineJS
+   *
+   * @param ctx - Contexto HTTP de la petición; `request` aporta las credenciales y `response` construye la respuesta.
+   * @returns Respuesta 200 con el usuario autenticado (serializado vía `UserTransformer`) y un access token nuevo con prefijo `oat_`.
+   * @throws Error de validación VineJS (422) si el payload no cumple `loginValidator`.
+   * @throws Excepción de credenciales inválidas si el email no existe o la contraseña no coincide.
    */
   async store({ request, response }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
@@ -28,6 +40,10 @@ export default class AccessTokensController {
   /**
    * POST /account/logout
    * Revoca el token usado en la petición actual.
+   *
+   * @param ctx - Contexto HTTP de la petición; `auth` resuelve el usuario y el token actual, `response` construye la respuesta.
+   * @returns Respuesta 200 con `{ revoked: true }` una vez eliminado el access token de la petición.
+   * @throws Si no hay un usuario autenticado en el contexto (no debería ocurrir en la práctica: la ruta está protegida por `middleware.auth()`).
    */
   async destroy({ auth, response }: HttpContext) {
     const user = auth.getUserOrFail()
