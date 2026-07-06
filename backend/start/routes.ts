@@ -1,4 +1,6 @@
 import router from '@adonisjs/core/services/router'
+import AutoSwagger from 'adonis-autoswagger'
+import swaggerConfig from '#config/swagger'
 import { middleware } from '#start/kernel'
 
 const NewAccountsController = () => import('#controllers/new_accounts_controller')
@@ -7,8 +9,19 @@ const ProfilesController = () => import('#controllers/profiles_controller')
 const HealthController = () => import('#controllers/health_controller')
 const UsersController = () => import('#controllers/users_controller')
 
+
 router.get('/', async () => {
   return { app: 'full-stack-adonisjs-master', status: 'running' }
+})
+
+// Spec OpenAPI 3.0 en JSON
+router.get('/openapi', async () => {
+  return AutoSwagger.default.docs(router.toJSON(), swaggerConfig)
+})
+
+// UI de documentación (Scalar por defecto)
+router.get('/docs', async () => {
+  return AutoSwagger.default.scalar('/openapi')
 })
 
 /*

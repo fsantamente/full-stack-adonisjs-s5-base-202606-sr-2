@@ -9,6 +9,13 @@ import type { Authenticators } from '@adonisjs/auth/types'
 export default class AuthMiddleware {
   redirectTo = '/login'
 
+  /**
+   * @param ctx - Contexto HTTP de la petición; se usa `ctx.auth` para verificar el access token de la cabecera Authorization.
+   * @param next - Continuación de la cadena de middlewares/handler; se invoca solo si la autenticación es exitosa.
+   * @param options - Lista opcional de guards a probar en orden (por defecto, el guard configurado en `config/auth.ts`).
+   * @returns El resultado de `next()`, es decir, la respuesta generada por el resto de la cadena de middlewares o el controller.
+   * @throws Excepción de autenticación si el access token falta, es inválido o ha expirado.
+   */
   async handle(
     ctx: HttpContext,
     next: NextFn,
